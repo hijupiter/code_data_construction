@@ -309,20 +309,15 @@ def filter_valid_prs(pr_list: List[Dict], max_changes: int = 500) -> List[Dict]:
 def main():
     """Main function"""
     parser = argparse.ArgumentParser(description='Collect PR data from GitHub')
-    # parser.add_argument('--owner', required=True, help='Repository owner')
-    # parser.add_argument('--repo', required=True, help='Repository name')
-    # parser.add_argument('--token', required=True, help='GitHub personal access token')
+    parser.add_argument('--owner', required=True, help='Repository owner')
+    parser.add_argument('--repo', required=True, help='Repository name')
+    parser.add_argument('--token', required=True, help='GitHub personal access token')
     parser.add_argument('--output-dir', default='./training_data', help='Output directory')
     parser.add_argument('--max-prs', type=int, default=2, help='Maximum number of PRs to process')
     parser.add_argument('--max-changes', type=int, default=200, help='Maximum line changes per PR')
-    #parser.add_argument('--repo-path', required=True, help='Local path to cloned repository')
+    parser.add_argument('--repo-path', required=True, help='Local path to cloned repository')
     
     args = parser.parse_args()
-    args.token = ''
-    args.owner = "huggingface"
-    args.repo = "diffusers"
-    args.repo_path = r"D:\job_code\repos"
-    args.output_dir = r"D:\job_code\repos"
 
     # Initialize collector and builder
     collector = GitHubPRCollector(args.token)

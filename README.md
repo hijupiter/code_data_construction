@@ -3,6 +3,19 @@
 ## 概述
 
 这个模块用于从 GitHub Pull Requests 中构造代码生成模型的训练数据。它实现了一个完整的数据构造流程，将真实的软件工程任务转换为结构化的训练样本。
+参考论文：https://github.com/QwenLM/Qwen3-Coder/blob/main/qwen3_coder_next_tech_report.pdf 
+
+关于论文中构造PR数据的做法：
+GitHub Pull Requests (PRs). We construct PR-based training data by mining real-world GitHub pull
+requests and converting them into structured software engineering tasks. Each instance consists of
+a natural-language problem description, repository-level code context, and corresponding code edits.
+Problem descriptions are sourced from linked issues when available, or from PR titles and descriptions
+otherwise. Code context is reconstructed by reverting the PR patch and retrieving additional relevant
+files from the repository, intentionally introducing realistic mixtures of signal and noise. Edits are
+represented using both Search-and-Replace and standard git diff formats to support diverse editing
+paradigms. We then apply filtering and benchmark decontamination, removing anomalous files and
+instances overlapping with downstream tasks. This formulation encourages the model to localize bugs
+and produce precise code edits grounded in natural language descriptions.
 
 ## 核心思想
 
