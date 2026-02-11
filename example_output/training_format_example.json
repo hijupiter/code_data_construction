@@ -1,0 +1,8 @@
+{
+  "instruction": "# Task: Fix memory leak in file processing\n\n## Description\nThis PR fixes a memory leak when processing large files.\n\n## Related Issue\nMemory usage keeps growing when processing multiple files.\n\n## Labels\nbug, performance",
+  "input": "# Repository Context\n\n## README\n```\n# Data Processor\n\nA tool for processing data files.\n```\n\n## File Structure\n```\nsrc/\ntests/\nREADME.md\n```\n\n## Relevant Code Files\n\n### src/data_processor.py\n```python\nclass DataProcessor:\n    def process_file(self, filepath):\n        f = open(filepath, 'r')\n        data = f.read()\n        f.close()\n        return self.transform(data)\n\n```\n",
+  "output": "# Code Changes\n\n## File: src/data_processor.py\n\n### Edit Type: modify\n\n```diff\n-        f = open(filepath, 'r')\n-        data = f.read()\n-        f.close()\n+        with open(filepath, 'r') as f:\n+            data = f.read()\n```\n",
+  "metadata": {
+    "example": true
+  }
+}
