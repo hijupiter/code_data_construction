@@ -241,57 +241,225 @@ def to_training_format(instance):
     pass
 ```
 
-## 高级功能
+## 当前实现的功能
 
-### 1. 智能文件检索
+### 1. 基础文件检索
+
+当前实现包括：
+- 自动包含所有直接修改的文件
+- 查找对应的测试文件（如 `file.py` -> `file_test.py`）
+- 包含 README 和依赖配置文件（requirements.txt, package.json 等）
+
+### 2. 数据过滤和质量控制
+
+已实现的过滤功能（见 `github_pr_collector.py` 中的 `filter_valid_prs` 函数）：
+- PR 必须已合并
+- 代码变更不能太大（默认 < 500 行）
+- 必须有清晰的问题描述
+- 必须包含源代码变更（非仅文档）
+
+### 3. 多格式输出
+
+- **标准格式**：完整的结构化数据（`to_dict()`）
+- **训练格式**：instruction-input-output 格式（`to_training_format()`）
+
+## 已实现的高级功能 ✨
+
+所有高级功能已在 `advanced_features.py` 中实现！
+
+### 1. 智能文件检索（基于 AST）
 
 ```python
-class SmartFileRetriever:
-    """基于 AST 分析的智能文件检索"""
-    
-    def find_related_files(self, changed_file):
-        """
-        使用抽象语法树（AST）分析：
-        - 查找导入的模块
-        - 查找被导入的位置
-        - 识别继承关系
-        - 查找测试文件
-        """
-        pass
+from advanced_features import SmartFileRetriever
+
+# 创建检索器
+retriever = SmartFileRetriever(repo_path="./repo")
+
+# 查找相关文件
+relations = retriever.find_related_files("src/processor.py")
+
+for relation in relations:
+    print(f"{relation.file_path} ({relation.relation_type})")
+    # 输出示例：
+    # src/utils.py (import)
+    # src/main.py (imported_by)
+    # tests/test_processor.py (test)
 ```
+
+**功能特性：**
+- ✅ 基于 AST 分析查找导入的模块
+- ✅ 查找被导入的位置（反向依赖）
+- ✅ 识别继承关系
+- ✅ 自动查找测试文件
 
 ### 2. 代码定位
 
 ```python
-def localize_bug(problem_description, code_context):
-    """
-    根据问题描述定位可能需要修改的代码位置
-    
-    这鼓励模型学习：
-    1. 理解自然语言描述
-    2. 在大型代码库中定位问题
-    3. 生成精确的代码编辑
-    """
-    pass
+from advanced_features import BugLocalizer
+
+# 创建定位器
+localizer = BugLocalizer(repo_path="./repo")
+
+# 根据问题描述定位代码
+problem = "Memory leak in file processing"
+code_context = {
+    "processor.py": "...",
+    "utils.py": "...",
+}
+
+locations = localizer.localize_bug(problem, code_context)
+
+for loc in locations:
+    print(f"{loc['file_path']}: {loc['confidence']:.2%}")
+    # 输出示例：
+    # processor.py: 75.00%
+    # utils.py: 25.00%
 ```
 
-### 3. 数据过滤和质量控制
+**功能特性：**
+- ✅ 从问题描述中提取关键词
+- ✅ 在代码中搜索关键词匹配
+- ✅ 计算置信度分数
+- ✅ 按相关性排序
+
+### 3. 数据增强
 
 ```python
-def filter_training_data(instances):
-    """
-    过滤标准：
-    1. PR 必须已合并
-    2. 代码变更不能太大（避免重构）
-    3. 必须有清晰的问题描述
-    4. 代码变更必须可编译/可运行
-    """
-    filtered = []
-    for instance in instances:
-        if is_valid_instance(instance):
-            filtered.append(instance)
-    return filtered
+from advanced_features import DataAugmentor
+
+augmentor = DataAugmentor()
+
+# 生成增强数据
+augmented_instances = augmentor.augment_training_data(instance)
+
+print(f"Generated {len(augmented_instances)} instances")
+# 输出：Generated 3 instances (原始 + 2个变体)
 ```
+
+**增强策略：**
+- ✅ 改写问题描述（添加不同前缀）
+- ✅ 调整代码上下文顺序
+- ✅ 添加噪声（模拟不完美的上下文）
+
+### 4. 并行处理
+
+```python
+from advanced_features import parallel_process
+
+# 并行处理多个 PR
+results = parallel_process(
+    pr_list=pr_list,
+    builder=builder,
+    repo_path="./repo",
+    max_workers=4  # 4个并行线程
+)
+
+print(f"Processed {len(results)} PRs")
+```
+
+**性能提升：**
+- ✅ 多线程并行处理
+- ✅ 自动错误处理
+- ✅ 进度跟踪
+
+### 5. 缓存机制
+
+```python
+from advanced_features import ContextCache
+
+cache = ContextCache(cache_dir=".cache")
+
+# 缓存上下文
+cache.set(repo_path, changed_files, context)
+
+# 获取缓存
+cached_context = cache.get(repo_path, changed_files)
+
+# 清空缓存
+cache.clear()
+```
+
+**缓存特性：**
+- ✅ 基于 MD5 的缓存键
+- ✅ Pickle 序列化
+- ✅ 自动缓存管理
+
+### 6. 质量验证
+
+```python
+from advanced_features import validate_instance
+
+# 验证实例质量
+if validate_instance(instance.to_dict()):
+    builder.save_instance(instance)
+else:
+    print("⚠️  Low quality instance, skipping")
+```
+
+**验证规则：**
+- ✅ 标题长度检查
+- ✅ 代码变更存在性
+- ✅ 上下文完整性
+- ✅ Diff 有效性
+- ✅ 变更大小限制
+
+### 7. 工具函数
+
+```python
+from advanced_features import (
+    filter_source_files,
+    estimate_context_size,
+    truncate_context,
+    detect_language,
+    analyze_dependencies,
+)
+
+# 过滤源代码文件
+source_files = filter_source_files(all_files)
+
+# 估算上下文大小
+size = estimate_context_size(context)
+
+# 截断过大的上下文
+truncated = truncate_context(context, max_size=50000)
+
+# 检测语言
+language = detect_language("main.py")  # 'python'
+
+# 分析依赖
+deps = analyze_dependencies(code, language)
+```
+
+## 快速开始使用高级功能
+
+### 安装依赖
+
+```bash
+# 基础依赖已包含在标准库中
+# 如需支持更多语言的 AST 分析，可安装：
+pip install tree-sitter
+```
+
+### 运行示例
+
+```bash
+# 查看所有高级功能示例
+python advanced_examples.py
+
+# 运行测试
+python test_advanced_features.py
+```
+
+### 集成到你的项目
+
+查看 [`INTEGRATION_GUIDE.md`](INTEGRATION_GUIDE.md) 了解如何将这些功能集成到你的项目中。
+
+## 文件说明
+
+- **`advanced_features.py`** - 所有高级功能的实现
+- **`advanced_examples.py`** - 使用示例和演示
+- **`test_advanced_features.py`** - 单元测试
+- **`INTEGRATION_GUIDE.md`** - 集成指南
 
 ## 输出格式示例
 
